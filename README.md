@@ -15,6 +15,8 @@ Projet fil rouge du module M114 · Développement web et génie logiciel
 |---|---|---|
 | Hajar CHTAIBI | [@HajarCT](https://github.com/HajarCT) | Développeuse du projet |
 
+L'enseignant(prof Mouhsine Lakhdissi) est ajouté au dépôt GitHub en tant que collaborateur pour le suivi et l'évaluation du projet.
+
 Ce projet est réalisé individuellement, conformément aux consignes de l'enseignant.
 
 ## Installer le projet
@@ -61,7 +63,7 @@ IA.md              Journal d'utilisation de l'IA
 
 ## Avancement
 
-- [ ] TP1 · Environnement et Git
+- [x] TP1 · Environnement et Git
 - [ ] TP2 · Modèle objet
 - [ ] TP3 · Héritage et interfaces
 - [ ] TP4 · Structures linéaires
