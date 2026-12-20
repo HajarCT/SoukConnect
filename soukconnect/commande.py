@@ -9,6 +9,7 @@ from enum import Enum
 
 from soukconnect.client import Client
 from soukconnect.exceptions import PanierVide, StockInsuffisant, TransitionInterdite
+from soukconnect.montant import Montant
 from soukconnect.outils import formater_prix
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit
@@ -44,7 +45,7 @@ class LigneCommande:
     quantite: int
 
     def sous_total(self) -> Decimal:
-        return self.prix_unitaire * self.quantite
+        return (Montant(self.prix_unitaire) * self.quantite).valeur
 
 
 class Commande:
@@ -114,7 +115,9 @@ class Commande:
         return FRAIS_LIVRAISON
 
     def total(self) -> Decimal:
-        return self.sous_total() + self.frais_livraison()
+        montant = Montant(self.sous_total())
+        livraison = Montant(self.frais_livraison())
+        return (montant + livraison).valeur
 
     # --- Cycle de vie --------------------------------------------------------------
     def _changer_statut(self, nouveau: StatutCommande) -> None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from soukconnect.client import Client
+from soukconnect.montant import Montant
 from soukconnect.produit import Produit, verifier_quantite
 
 
@@ -17,7 +18,7 @@ class LignePanier:
         self.quantite = quantite
 
     def sous_total(self) -> Decimal:
-        return self.produit.prix * self.quantite
+        return (Montant(self.produit.prix) * self.quantite).valeur
 
     def __repr__(self) -> str:
         return f"LignePanier({self.produit.sku!r}, quantite={self.quantite})"
