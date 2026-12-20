@@ -60,11 +60,35 @@ requirements.txt   Dépendances Python
 README.md          Présentation et guide d'installation
 IA.md              Journal d'utilisation de l'IA
 ```
+## Fonctionnalités implémentées
+
+- Gestion des coopératives et de leurs catalogues.
+- Gestion des produits, des prix et des stocks.
+- Gestion des clients particuliers et professionnels.
+- Panier avec validation des quantités et de la disponibilité.
+- Réservation atomique du stock lors de la commande.
+- Gestion du cycle de vie des commandes.
+- Calcul des frais de livraison.
+- Objet valeur Montant pour les opérations monétaires.
+- Protection contre la publication de produits appartenant à une autre coopérative.
+
+## Qualité logicielle
+
+- 65 tests automatisés réussis.
+- 13 tests supplémentaires par rapport au TP2 initial.
+- Aucune violation détectée par Ruff.
+- Diagramme UML versionné avec Mermaid.
+
+## Lancer la démonstration
+
+​```bash
+python -m soukconnect.demo
+​```
 
 ## Avancement
 
 - [x] TP1 · Environnement et Git
-- [ ] TP2 · Modèle objet
+- [x] TP2 · Modèle objet
 - [ ] TP3 · Héritage et interfaces
 - [ ] TP4 · Structures linéaires
 - [ ] TP5 · Arbres et complexité
