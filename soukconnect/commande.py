@@ -9,6 +9,7 @@ from enum import Enum
 
 from soukconnect.client import Client
 from soukconnect.exceptions import PanierVide, StockInsuffisant, TransitionInterdite
+from soukconnect.outils import formater_prix
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit
 
@@ -142,3 +143,9 @@ class Commande:
 
     def __repr__(self) -> str:
         return f"Commande({self._numero}, statut={self._statut.name}, total={self.total()})"
+
+    def __str__(self) -> str:
+        """Affichage synthétique de la commande pour le client."""
+        return (
+            f"Commande {self.numero} — {self.statut.value} — Total : {formater_prix(self.total())}"
+        )
