@@ -77,3 +77,22 @@ def test_valeur_du_stock_de_la_cooperative():
     huile = creer_huile(stock=10)
     huile.cooperative.publier(huile)
     assert huile.cooperative.valeur_stock() == Decimal("1499.00")
+
+
+def test_une_cooperative_ne_peut_pas_publier_un_produit_externe():
+    mogador = Cooperative("Argan Mogador", "Essaouira")
+    safi = Cooperative("Artisans de Safi", "Safi")
+
+    produit = Produit(
+        "ARG-250",
+        "Huile d'argan 250 ml",
+        Decimal("149.90"),
+        20,
+        mogador,
+    )
+
+    with pytest.raises(ValueError):
+        safi.publier(produit)
+
+    assert len(safi.produits) == 0
+    assert produit.cooperative is mogador
