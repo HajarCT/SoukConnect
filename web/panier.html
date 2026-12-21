@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panier · SoukConnect</title>
+  <link rel="stylesheet" href="/panier.css">
+</head>
+<body>
+  <header class="marque">
+    <span>SoukConnect</span>
+    <p>Artisanat marocain</p>
+  </header>
+  <main>
+    <h1>Votre panier</h1>
+    $erreur
+    <div class="panier">
+      <section class="panneau">
+        <h2>Articles</h2>
+        $lignes
+        <p class="total"><span>Sous-total</span><strong>$sous_total</strong></p>
+        <form class="historique" method="post" action="/panier" aria-label="Historique du panier">
+          <button id="annuler" name="action" value="annuler"$annuler>Annuler</button>
+          <button id="retablir" name="action" value="retablir"$retablir>Rétablir</button>
+        </form>
+      </section>
+      <section class="panneau">
+        <h2>Ajouter un article</h2>
+        <form class="ajout" method="post" action="/panier">
+          <label for="sku">Produit</label>
+          <select id="sku" name="sku" required>
+            $options
+          </select>
+          <label for="quantite-ajout">Quantité</label>
+          <input id="quantite-ajout" name="quantite" type="number" min="1" value="1" required>
+          <button class="principal" name="action" value="ajouter">Ajouter au panier</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
