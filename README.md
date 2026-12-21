@@ -63,33 +63,37 @@ IA.md              Journal d'utilisation de l'IA
 ## Fonctionnalités implémentées
 
 - Gestion des coopératives et de leurs catalogues.
-- Gestion des produits, des prix et des stocks.
+- Catalogue de produits en stock, sur mesure et numériques.
 - Gestion des clients particuliers et professionnels.
 - Panier avec validation des quantités et de la disponibilité.
 - Réservation atomique du stock lors de la commande.
-- Gestion du cycle de vie des commandes.
-- Calcul des frais de livraison.
+- Cycle de vie des commandes par états, avec historique et reçu de paiement.
+- Calcul du poids, des frais et du délai de livraison pour les commandes mixtes.
+- Quatre moyens de paiement simulés et fabrique extensible.
+- Remises Ramadan et professionnelles, avec remise pro automatique par défaut.
 - Objet valeur Montant pour les opérations monétaires.
 - Protection contre la publication de produits appartenant à une autre coopérative.
 
 ## Qualité logicielle
 
-- 65 tests automatisés réussis.
-- 13 tests supplémentaires par rapport au TP2 initial.
-- Aucune violation détectée par Ruff.
-- Diagramme UML versionné avec Mermaid.
+- 136 tests automatisés réussis sous Python 3.14 et 3.15.
+- Aucune violation Ruff et 29 fichiers conformes au format.
+- Diagrammes UML et décisions du TP3 dans [la documentation de conception](docs/conception/hierarchie.md).
 
 ## Lancer la démonstration
 
-​```bash
+```bash
 python -m soukconnect.demo
-​```
+```
+
+La démo suit un achat avec paiement à la livraison, puis une commande
+professionnelle mixte avec fabrication sur mesure et paiement mobile simulé.
 
 ## Avancement
 
 - [x] TP1 · Environnement et Git
 - [x] TP2 · Modèle objet
-- [ ] TP3 · Héritage et interfaces
+- [x] TP3 · Héritage et interfaces
 - [ ] TP4 · Structures linéaires
 - [ ] TP5 · Arbres et complexité
 - [ ] TP6 · Tests et qualité
