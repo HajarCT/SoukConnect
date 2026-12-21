@@ -7,17 +7,17 @@ from soukconnect.client import Client
 from soukconnect.commande import Commande, StatutCommande
 from soukconnect.exceptions import PanierVide, StockInsuffisant, TransitionInterdite
 from soukconnect.panier import Panier
-from soukconnect.produit import Produit
+from soukconnect.produit import Produit, ProduitEnStock
 
 YOUSSEF = Client("Youssef Alaoui", "youssef@example.ma", "Casablanca")
 
 
-def huile(stock: int = 10) -> Produit:
-    return Produit("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
+def huile(stock: int = 10) -> ProduitEnStock:
+    return ProduitEnStock("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
 
 
-def tapis(stock: int = 2) -> Produit:
-    return Produit("TAP-01", "Tapis Azilal 2 × 1 m", Decimal("1200.00"), stock)
+def tapis(stock: int = 2) -> ProduitEnStock:
+    return ProduitEnStock("TAP-01", "Tapis Azilal 2 × 1 m", Decimal("1200.00"), stock)
 
 
 def commande_de(*achats: tuple[Produit, int]) -> Commande:
