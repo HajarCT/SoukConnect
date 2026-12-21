@@ -43,16 +43,20 @@ class Panier:
     def lignes(self) -> tuple[LignePanier, ...]:
         return tuple(self._lignes.values())
 
+    def ligne_de(self, produit: Produit) -> LignePanier | None:
+        """Retrouve la ligne correspondant au SKU du produit."""
+        return self._lignes.get(produit.sku)
+
     def quantite_de(self, produit: Produit) -> int:
         """Retourne la quantité présente dans le panier."""
-        ligne = self._lignes.get(produit.sku)
+        ligne = self.ligne_de(produit)
         return ligne.quantite if ligne is not None else 0
 
     def ajouter(self, produit: Produit, quantite: int = 1) -> None:
         """Ajoute un produit ou augmente sa quantité."""
         verifier_quantite(quantite)
 
-        ligne = self._lignes.get(produit.sku)
+        ligne = self.ligne_de(produit)
         total = self.quantite_de(produit) + quantite
 
         produit_reference = ligne.produit if ligne is not None else produit
