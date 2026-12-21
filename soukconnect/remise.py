@@ -32,6 +32,8 @@ class RemisePro:
         return arrondir(montant * (1 - self.TAUX))
 
 
-def remise_par_defaut(client: Client) -> PolitiqueRemise:
-    """Sélectionne la remise professionnelle pour les clients éligibles."""
+def choisir_remise(client: Client, remise: PolitiqueRemise | None = None) -> PolitiqueRemise:
+    """Donne la priorité à la politique fournie, puis à la remise professionnelle."""
+    if remise is not None:
+        return remise
     return RemisePro() if client.est_pro() else SansRemise()

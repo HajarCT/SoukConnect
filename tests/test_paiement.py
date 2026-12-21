@@ -16,6 +16,7 @@ from soukconnect.paiement import (
     PaiementMobile,
     PaiementVirement,
     PasserelleSimulee,
+    RecuPaiement,
     numero_carte_valide,
 )
 from soukconnect.panier import Panier
@@ -49,9 +50,13 @@ def test_une_carte_invalide_est_refusee_des_la_creation():
         PaiementCarte("4111 1111 1111 1112", PasserelleSimulee())
 
 
-def test_la_carte_debite_la_passerelle_du_bon_montant():
+def test_la_fabrique_cree_une_carte_qui_debite_la_passerelle_injectee():
     passerelle = PasserelleSimulee()
-    recu = PaiementCarte(CARTE_DE_TEST, passerelle).payer(Decimal("184.90"))
+    fabrique = MoyenPaiementFactory(passerelle)
+    moyen = fabrique.creer("carte", {"numero_carte": CARTE_DE_TEST})
+    assert isinstance(moyen, PaiementCarte)
+    commande = commande_de("149.90")
+    recu = commande.payer(moyen)
     assert passerelle.operations == [("tok-1111", Decimal("184.90"))]
     assert recu.reference == "TX-000001"
     assert recu.encaisse
@@ -163,13 +168,28 @@ def test_un_paiement_en_cours_bloque_les_debits_concurrents_et_l_annulation():
 
 
 def test_la_fabrique_accepte_une_extension_et_refuse_un_code_inconnu():
+    class PaiementComptoir(MoyenPaiement):
+        libelle = "Paiement au comptoir"
+
+        def __init__(self, reference: str):
+            self._reference = reference
+
+        def payer(self, montant: Decimal) -> RecuPaiement:
+            self._verifier_montant(montant)
+            return RecuPaiement(self.libelle, montant, self._reference, encaisse=False)
+
     fabrique = MoyenPaiementFactory(PasserelleSimulee())
     assert fabrique.codes() == ["carte", "livraison", "mobile", "virement"]
     with pytest.raises(ValueError, match="inconnu"):
         fabrique.creer("comptoir")
 
-    fabrique.enregistrer("comptoir", lambda details: PaiementVirement())
-    assert isinstance(fabrique.creer("comptoir"), PaiementVirement)
+    fabrique.enregistrer("comptoir", lambda details: PaiementComptoir(details["reference"]))
+    assert "comptoir" in fabrique.codes()
+    moyen = fabrique.creer("comptoir", {"reference": "COMP-1"})
+    commande = commande_de("100")
+    recu = commande.payer(moyen)
+    assert commande.statut is StatutCommande.PAYEE
+    assert recu == RecuPaiement("Paiement au comptoir", Decimal("135.00"), "COMP-1", encaisse=False)
 
 
 @pytest.mark.parametrize("code", ["carte", "mobile"])

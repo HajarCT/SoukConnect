@@ -76,7 +76,7 @@ IA.md              Journal d'utilisation de l'IA
 
 ## Qualité logicielle
 
-- 136 tests automatisés réussis sous Python 3.14 et 3.15.
+- 157 tests automatisés réussis sous Python 3.14 et 3.15.
 - Aucune violation Ruff et 29 fichiers conformes au format.
 - Diagrammes UML et décisions du TP3 dans [la documentation de conception](docs/conception/hierarchie.md).
 

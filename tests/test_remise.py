@@ -42,6 +42,11 @@ def test_la_remise_pro_automatique_modifie_le_seuil_de_livraison():
     assert commande.total() == Decimal("530.00")
 
 
+def test_un_particulier_ne_recoit_pas_de_remise_automatique():
+    commande = Commande.depuis_panier(panier_avec_argan("550"))
+    assert commande.sous_total() == commande.total() == Decimal("550.00")
+
+
 def test_une_politique_explicite_prime_sur_la_remise_pro():
     commande = Commande.depuis_panier(panier_avec_argan("550", est_pro=True), remise=SansRemise())
     assert commande.total() == Decimal("550.00")
@@ -51,11 +56,14 @@ def test_la_commande_fige_le_resultat_d_une_strategie_structurelle():
     class RemiseFixe:
         reduction = Decimal("5")
 
+        def __bool__(self) -> bool:
+            return False
+
         def appliquer(self, montant: Decimal) -> Decimal:
             return montant - self.reduction
 
     remise = RemiseFixe()
-    commande = Commande.depuis_panier(panier_avec_argan("100"), remise=remise)
+    commande = Commande.depuis_panier(panier_avec_argan("100", est_pro=True), remise=remise)
     remise.reduction = Decimal("20")
     assert commande.sous_total() == Decimal("95.00")
 

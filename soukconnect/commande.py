@@ -15,7 +15,7 @@ from soukconnect.outils import formater_prix
 from soukconnect.paiement import MoyenPaiement, RecuPaiement
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit
-from soukconnect.remise import PolitiqueRemise, remise_par_defaut
+from soukconnect.remise import PolitiqueRemise, choisir_remise
 
 SEUIL_LIVRAISON_GRATUITE = Decimal("500")
 FRAIS_LIVRAISON = Decimal("35")
@@ -48,7 +48,7 @@ class Commande:
             raise PanierVide("Une commande contient au moins une ligne")
         self._client = client
         self._lignes = tuple(lignes)
-        politique = remise_par_defaut(client) if remise is None else remise
+        politique = choisir_remise(client, remise)
         brut = sum((ligne.sous_total() for ligne in self._lignes), Decimal("0"))
         self._sous_total = Montant(politique.appliquer(brut)).valeur
         if not 0 <= self._sous_total <= brut:

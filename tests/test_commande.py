@@ -89,6 +89,56 @@ def test_cycle_de_vie_normal():
     assert len(commande.historique) == 4
 
 
+@pytest.mark.parametrize("operation", ["payer", "expedier", "livrer", "annuler"])
+@pytest.mark.parametrize(
+    ("preparation", "transitions_tp2"),
+    [
+        pytest.param(
+            (),
+            {"payer": StatutCommande.PAYEE, "annuler": StatutCommande.ANNULEE},
+            id="en_attente",
+        ),
+        pytest.param(
+            ("payer",),
+            {"expedier": StatutCommande.EXPEDIEE, "annuler": StatutCommande.ANNULEE},
+            id="payee",
+        ),
+        pytest.param(
+            ("payer", "expedier"),
+            {"livrer": StatutCommande.LIVREE},
+            id="expediee",
+        ),
+        pytest.param(("payer", "expedier", "livrer"), {}, id="livree"),
+        pytest.param(("annuler",), {}, id="annulee"),
+    ],
+)
+def test_state_conserve_toutes_les_transitions_du_tp2(preparation, transitions_tp2, operation):
+    produit = huile()
+    commande = commande_de((produit, 1))
+    operations = {
+        "payer": lambda: commande.payer(PaiementLivraison()),
+        "expedier": commande.expedier,
+        "livrer": commande.livrer,
+        "annuler": commande.annuler,
+    }
+    for etape in preparation:
+        operations[etape]()
+
+    historique, recu, stock = commande.historique, commande.recu, produit.stock
+    if operation in transitions_tp2:
+        operations[operation]()
+        suivant = transitions_tp2[operation]
+        assert commande.statut is suivant
+        assert commande.historique == (*historique, suivant)
+    else:
+        with pytest.raises(TransitionInterdite, match=commande.numero):
+            operations[operation]()
+        assert commande.statut is historique[-1]
+        assert commande.historique == historique
+        assert commande.recu is recu
+        assert produit.stock == stock
+
+
 def test_on_ne_peut_pas_expedier_une_commande_non_payee():
     commande = commande_de((huile(), 1))
     with pytest.raises(TransitionInterdite):
