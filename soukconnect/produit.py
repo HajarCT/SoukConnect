@@ -191,3 +191,47 @@ class ProduitEnStock(Produit):
     def _disponibilite(self) -> str:
         stock = self.stock
         return f"{stock} en stock" if stock > 0 else "Rupture de stock"
+
+
+class ProduitSurMesure(Produit):
+    """Produit physique fabriqué à la commande."""
+
+    def __init__(
+        self,
+        sku: str,
+        nom: str,
+        prix: Decimal,
+        delai_fabrication_jours: int,
+        poids_kg: Decimal,
+        cooperative: Cooperative | None = None,
+    ):
+        super().__init__(sku, nom, prix, cooperative)
+        if type(delai_fabrication_jours) is not int or delai_fabrication_jours < 1:
+            raise ValueError("Le délai de fabrication doit être un nombre entier de jours positif")
+        _verifier_poids_physique(poids_kg)
+        self._delai_fabrication_jours = delai_fabrication_jours
+        self._poids_kg = poids_kg
+
+    @property
+    def poids_kg(self) -> Decimal:
+        return self._poids_kg
+
+    def delai_livraison_jours(self) -> int:
+        return self._delai_fabrication_jours + DELAI_EXPEDITION_JOURS
+
+    def _disponibilite(self) -> str:
+        return "Fabriqué sur commande"
+
+
+class ProduitNumerique(Produit):
+    """Produit disponible immédiatement, sans expédition."""
+
+    @property
+    def poids_kg(self) -> Decimal:
+        return Decimal("0")
+
+    def delai_livraison_jours(self) -> int:
+        return 0
+
+    def _disponibilite(self) -> str:
+        return "Disponible immédiatement"

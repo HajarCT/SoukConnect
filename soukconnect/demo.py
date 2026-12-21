@@ -6,6 +6,7 @@ from soukconnect.client import Client
 from soukconnect.commande import Commande
 from soukconnect.cooperative import Cooperative
 from soukconnect.outils import formater_prix
+from soukconnect.paiement import PaiementLivraison
 from soukconnect.panier import Panier
 from soukconnect.produit import ProduitEnStock
 
@@ -24,7 +25,7 @@ def main() -> None:
     panier.ajouter(huile, 2)
     panier.ajouter(amlou)
     commande = Commande.depuis_panier(panier)
-    commande.payer()
+    commande.payer(PaiementLivraison())
 
     print(f"Commande {commande.numero} — {commande.statut.value}")
     for ligne in commande.lignes:
