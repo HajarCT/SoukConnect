@@ -2,10 +2,12 @@
 
 from decimal import Decimal
 
+from soukconnect.catalogue import Catalogue
 from soukconnect.client import Client
 from soukconnect.commande import Commande
 from soukconnect.cooperative import Cooperative
 from soukconnect.fabrique_paiement import MoyenPaiementFactory
+from soukconnect.file_commandes import FileCommandes, FileCommandesPrioritaire
 from soukconnect.outils import formater_prix
 from soukconnect.paiement import PaiementLivraison, PasserelleSimulee, RecuPaiement
 from soukconnect.panier import Panier
@@ -57,6 +59,21 @@ def main() -> None:
     mobile = fabrique.creer("mobile", {"telephone": "0612345678"})
     print("\nCommande professionnelle avec remise de 10 %")
     afficher_commande(commande_pro, commande_pro.payer(mobile))
+
+    catalogue = Catalogue()
+    for cooperative in (mogador, zarbia):
+        for produit in cooperative.produits:
+            catalogue.ajouter(produit)
+    print(f"\nRecherche par SKU : {catalogue.trouver(atelier.sku)}")
+
+    file = FileCommandes()
+    prioritaire = FileCommandesPrioritaire()
+    for commande_a_preparer in (commande, commande_pro):
+        file.ajouter(commande_a_preparer)
+        prioritaire.ajouter(commande_a_preparer, express=commande_a_preparer is commande_pro)
+    print(f"Préparation FIFO : {file.prochaine().numero}, puis {file.prochaine().numero}")
+    express, suivante = prioritaire.prochaine(), prioritaire.prochaine()
+    print(f"Préparation express : {express.numero}, puis {suivante.numero}")
 
 
 if __name__ == "__main__":
