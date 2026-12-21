@@ -109,3 +109,30 @@ def test_annuler_remet_le_stock():
     commande.annuler()
     assert produit.stock == 10
     assert commande.statut is StatutCommande.ANNULEE
+
+
+def test_annuler_une_commande_payee_ne_restitue_le_stock_qu_une_fois():
+    produit = huile(stock=10)
+    commande = commande_de((produit, 4))
+    recu = commande.payer(PaiementLivraison())
+    commande.annuler()
+    with pytest.raises(TransitionInterdite):
+        commande.annuler()
+    assert produit.stock == 10
+    assert commande.recu is recu
+    assert commande.historique == (
+        StatutCommande.EN_ATTENTE,
+        StatutCommande.PAYEE,
+        StatutCommande.ANNULEE,
+    )
+
+
+def test_une_commande_livree_est_dans_un_etat_terminal():
+    commande = commande_de((huile(), 1))
+    commande.payer(PaiementLivraison())
+    commande.expedier()
+    commande.livrer()
+    for operation in (commande.expedier, commande.livrer, commande.annuler):
+        with pytest.raises(TransitionInterdite):
+            operation()
+    assert commande.statut is StatutCommande.LIVREE

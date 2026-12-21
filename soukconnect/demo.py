@@ -5,10 +5,24 @@ from decimal import Decimal
 from soukconnect.client import Client
 from soukconnect.commande import Commande
 from soukconnect.cooperative import Cooperative
+from soukconnect.fabrique_paiement import MoyenPaiementFactory
 from soukconnect.outils import formater_prix
-from soukconnect.paiement import PaiementLivraison
+from soukconnect.paiement import PaiementLivraison, PasserelleSimulee, RecuPaiement
 from soukconnect.panier import Panier
-from soukconnect.produit import ProduitEnStock
+from soukconnect.produit import ProduitEnStock, ProduitNumerique, ProduitSurMesure
+
+
+def afficher_commande(commande: Commande, recu: RecuPaiement) -> None:
+    print(commande)
+    for ligne in commande.lignes:
+        print(f"  {ligne.quantite} × {ligne.produit.nom} : {formater_prix(ligne.sous_total())}")
+    print(f"  Sous-total : {formater_prix(commande.sous_total())}")
+    print(f"  Livraison : {formater_prix(commande.frais_livraison())}")
+    print(f"  Total     : {formater_prix(commande.total())}")
+    poids, delai = commande.poids_kg(), commande.delai_livraison_jours()
+    print(f"  Expédition : {poids} kg, délai de {delai} jours")
+    encaissement = "encaissé" if recu.encaisse else "à encaisser"
+    print(f"  Paiement  : {recu.moyen} ({encaissement}) — {recu.reference}")
 
 
 def main() -> None:
@@ -25,14 +39,24 @@ def main() -> None:
     panier.ajouter(huile, 2)
     panier.ajouter(amlou)
     commande = Commande.depuis_panier(panier)
-    commande.payer(PaiementLivraison())
-
-    print(f"Commande {commande.numero} — {commande.statut.value}")
-    for ligne in commande.lignes:
-        print(f"  {ligne.quantite} × {ligne.produit.nom} : {formater_prix(ligne.sous_total())}")
-    print(f"  Livraison : {formater_prix(commande.frais_livraison())}")
-    print(f"  Total     : {formater_prix(commande.total())}")
+    afficher_commande(commande, commande.payer(PaiementLivraison()))
     print(f"Stock restant d'huile : {huile.stock}")
+
+    zarbia = Cooperative("Coopérative Zarbia", "Azilal")
+    tapis = ProduitSurMesure("TAP-90", "Tapis d'Azilal", Decimal("2400"), 21, Decimal("6"), zarbia)
+    atelier = ProduitNumerique("ATL-01", "Atelier de tissage en ligne", Decimal("150"), zarbia)
+    zarbia.publier(tapis)
+    zarbia.publier(atelier)
+
+    hotel = Client("Hôtel Mogador", "achats@example.ma", "Essaouira", est_pro=True)
+    panier_pro = Panier(hotel)
+    for produit in (huile, tapis, atelier):
+        panier_pro.ajouter(produit)
+    commande_pro = Commande.depuis_panier(panier_pro)
+    fabrique = MoyenPaiementFactory(PasserelleSimulee())
+    mobile = fabrique.creer("mobile", {"telephone": "0612345678"})
+    print("\nCommande professionnelle avec remise de 10 %")
+    afficher_commande(commande_pro, commande_pro.payer(mobile))
 
 
 if __name__ == "__main__":

@@ -87,3 +87,25 @@ def test_le_delai_d_une_commande_est_celui_du_produit_le_plus_long():
     commande = commander(tajine(), tapis(), atelier())
     assert commande.delai_livraison_jours() == 24
     assert commande.poids_kg() == Decimal("8.5")
+
+
+@pytest.mark.parametrize("delai", [0, -1, True, 1.5])
+def test_la_fabrication_exige_un_delai_entier_positif(delai):
+    with pytest.raises(ValueError, match="délai de fabrication"):
+        ProduitSurMesure("TAP-90", "Tapis Azilal", Decimal("2400"), delai, Decimal("6"))
+
+
+@pytest.mark.parametrize("poids", [Decimal("0"), Decimal("-1"), Decimal("NaN"), Decimal("Inf")])
+def test_un_produit_physique_exige_un_poids_fini_positif(poids):
+    with pytest.raises(ValueError, match="poids"):
+        ProduitEnStock("POT-12", "Tajine de Safi", Decimal("220"), poids_kg=poids)
+    with pytest.raises(ValueError, match="poids"):
+        ProduitSurMesure("TAP-90", "Tapis Azilal", Decimal("2400"), 21, poids)
+
+
+def test_le_poids_tient_compte_des_quantites_et_l_affichage_reste_lisible():
+    produit_stocke, produit_numerique = tajine(), atelier()
+    commande = commander(produit_stocke, produit_stocke, produit_numerique)
+    assert commande.poids_kg() == Decimal("5.0")
+    assert "3 en stock" in str(produit_stocke)
+    assert "Disponible immédiatement" in str(produit_numerique)

@@ -112,3 +112,19 @@ class PaiementLivraison(MoyenPaiement):
         if montant > self.PLAFOND:
             raise PaiementRefuse("Plafond du paiement à la livraison dépassé")
         return RecuPaiement(self.libelle, montant, "À encaisser par le livreur", encaisse=False)
+
+
+class PaiementMobile(MoyenPaiement):
+    """Paiement simulé avec un numéro mobile marocain."""
+
+    libelle = "Paiement mobile"
+    _references = itertools.count(1)
+
+    def __init__(self, telephone: str):
+        if not re.fullmatch(r"0[67][0-9]{8}", telephone.replace(" ", "")):
+            raise ValueError("Numéro de mobile marocain attendu : 06… ou 07…")
+
+    def payer(self, montant: Decimal) -> RecuPaiement:
+        self._verifier_montant(montant)
+        reference = f"MOB-{next(self._references):06d}"
+        return RecuPaiement(self.libelle, montant, reference, encaisse=True)
