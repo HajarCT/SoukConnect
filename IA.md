@@ -12,5 +12,6 @@ Une entrée par usage en zone orange (et par usage notable en zone verte).
 | 2026-12-20 | TP2 | ChatGPT | Concevoir un objet valeur Montant robuste et ses tests | Immuabilité, opérations monétaires, validation et formatage | Intégration progressive pour préserver la compatibilité des TP suivants | À compléter après les tests |
 
 | 2026-12-20 | TP2 | ChatGPT | Intégrer l'objet valeur Montant dans les opérations monétaires | Centralisation des calculs du panier et des commandes | Conservation des types de retour Decimal pour assurer la compatibilité avec les prochains TP | 65 tests réussis, Ruff et scénario de démonstration |
+| 2026-12-21 | TP3 | Codex | Adapter le modèle TP2 au manuel, implémenter la hiérarchie, les paiements, les remises et les trois approfondissements | Refactoring, implémentation, tests, démo et documentation de conception générés et vérifiés par Codex | Conservation de Montant et des affichages TP2, remise figée à la commande, validation des entrées et protection des opérations concurrentes en mémoire | 65 tests TP2 avant et après l'étape 2, puis 136 tests sous Python 3.14 et 3.15, 29 fichiers formatés, Ruff sans violation et deux achats en démo |
 
 

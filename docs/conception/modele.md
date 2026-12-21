@@ -1,5 +1,8 @@
 # Modèle objet de SoukConnect (TP2)
 
+Ce diagramme décrit la version livrée au TP2. Le modèle actuel est présenté dans
+[Héritage et interfaces (TP3)](hierarchie.md).
+
 ```mermaid
 classDiagram
     class Cooperative {
