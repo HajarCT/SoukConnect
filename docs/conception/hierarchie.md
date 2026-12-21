@@ -74,10 +74,15 @@ sont des protocoles. Une classe compatible peut les satisfaire par la signature 
 d'utiliser une doublure de test.
 
 `MoyenPaiementFactory` construit les moyens associés aux codes `carte`, `livraison`,
-`mobile` et `virement`. Elle accepte des fabricants supplémentaires. L'ajout du
-paiement mobile a porté sur les implémentations et la fabrique.
-La sélection de la remise professionnelle relève de `remise_par_defaut` dans
-`remise.py`. Une politique explicitement transmise à la commande prend la priorité.
+`mobile` et `virement`. Le contrat prévu pour la route du TP8 est
+`fabrique.creer("carte", {"numero_carte": numero_carte})`. Le moyen obtenu se transmet
+à `Commande.payer`. La fabrique utilise une passerelle injectée, expose les codes
+disponibles avec `codes()` et accepte des fabricants supplémentaires avec
+`enregistrer()`.
+
+`Commande` délègue la sélection à `choisir_remise(client, remise)` dans `remise.py`.
+Une politique fournie à la commande prend la priorité. Par défaut, un client
+professionnel reçoit `RemisePro` et un particulier reçoit `SansRemise`.
 
 ## Cycle de vie et comparaison des modèles
 
@@ -96,7 +101,8 @@ compacte. Dans la version State, chaque statut porte les opérations autorisées
 forme de méthodes. Cette organisation donne un emplacement pour les règles propres à
 un état quand elles se multiplient. Elle ajoute une classe par statut et le diagramme
 ci-dessus donne la vue d'ensemble. Le statut public et l'historique décrivent les
-mêmes transitions qu'au TP2.
+mêmes transitions qu'au TP2. Le test `test_state_conserve_toutes_les_transitions_du_tp2`
+vérifie chacune des quatre opérations publiques depuis chacun des cinq statuts.
 
 La transition de paiement est validée avant l'appel au moyen de paiement. Un refus
 laisse la commande en attente et permet une nouvelle tentative. Le verrou de cycle de
